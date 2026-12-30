@@ -14,8 +14,9 @@ from .. import usbhid
 # * https://github.com/OpenMouse-Project/mouse-protocol (buttons mapping and
 #   polling rate delay, from the SteelSeries GG device specifications).
 #
-# The illumination commands are known to exist but the format of their payload is
-# not documented, so they are intentionally not implemented.
+# The format of the color command was found by testing it on a real device (2.4 GHz
+# mode). The other illumination commands (brightness, effects...) are known to
+# exist but their format is not documented, so they are not implemented.
 
 _PACKET_LENGTH = 64
 _READBACK_LENGTH = 64  # The mouse acknowledges each command
@@ -74,6 +75,39 @@ profile = {
                 4000: [0x00, 0x02],
             },
             "default": 1000,
+        },
+        "z1_color": {
+            "label": "Strip top LED color",
+            "description": "Set the color of the top LED",
+            "cli": ["--top-color", "--z1"],
+            "report_type": usbhid.HID_REPORT_TYPE_OUTPUT,
+            "command": [0x61, 0x01, 0x00],
+            "packet_length": _PACKET_LENGTH,
+            "readback_length": _READBACK_LENGTH,
+            "value_type": "rgbcolor",
+            "default": "red",
+        },
+        "z2_color": {
+            "label": "Strip middle LED color",
+            "description": "Set the color of the middle LED",
+            "cli": ["--middle-color", "--z2"],
+            "report_type": usbhid.HID_REPORT_TYPE_OUTPUT,
+            "command": [0x61, 0x01, 0x01],
+            "packet_length": _PACKET_LENGTH,
+            "readback_length": _READBACK_LENGTH,
+            "value_type": "rgbcolor",
+            "default": "lime",
+        },
+        "z3_color": {
+            "label": "Strip bottom LED color",
+            "description": "Set the color of the bottom LED",
+            "cli": ["--bottom-color", "--z3"],
+            "report_type": usbhid.HID_REPORT_TYPE_OUTPUT,
+            "command": [0x61, 0x01, 0x02],
+            "packet_length": _PACKET_LENGTH,
+            "readback_length": _READBACK_LENGTH,
+            "value_type": "rgbcolor",
+            "default": "blue",
         },
         "buttons_mapping": {
             "label": "Buttons mapping",

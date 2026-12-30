@@ -13,8 +13,8 @@ Supported Models
 
    The support of this mouse is based on third-party protocol documentation.
    The sensitivity has been tested on a real device in both wired and 2.4 GHz
-   modes, and the battery level in 2.4 GHz mode. The polling rate and the buttons
-   mapping have not been confirmed on a real device yet.
+   modes, the battery level and the color command in 2.4 GHz mode. The polling
+   rate and the buttons mapping have not been confirmed on a real device yet.
 
 
 Missing Features
@@ -22,7 +22,7 @@ Missing Features
 
 The following feature are currently not supported by Rivalcfg:
 
-* Color / illumination
+* Rainbow effect, brightness, dim timer and smart illumination
 * Lift-off distance (reset to low when setting the sensitivity)
 * Powering settings (high efficiency mode, sleep timer)
 * Angle snapping, mouse rotation, acceleration and scroll jump
@@ -77,6 +77,19 @@ Polling Rate
 The mouse stores one polling rate for the 2.4 GHz mode and an other one for the
 wired mode. Rivalcfg sets both at once. The wired mode is limited to 1000 Hz, so
 selecting 2000 Hz or 4000 Hz sets the wired mode to 1000 Hz.
+
+
+Colors
+------
+
+This mouse supports colors. Various formats are supported.
+
+.. include:: ./_colors.rst
+
+.. NOTE::
+
+   Setting a color replaces the rainbow effect of the mouse. Rivalcfg is not able
+   to enable this effect again on this mouse.
 
 
 Buttons
