@@ -92,6 +92,34 @@ This mouse supports colors. Various formats are supported.
    rainbow effect when it is turned off and on again.
 
 
+Lighting Editor and Animations
+------------------------------
+
+The ``rivalcfg-lighting`` command opens an editor in your web browser to choose
+the colors and an effect: static, breathing, blink, color wave, rainbow wave,
+rainbow cycle or off.
+
+::
+
+    rivalcfg-lighting                       # Open the editor
+    rivalcfg-lighting --install-autostart   # Run in background at login (Linux)
+    rivalcfg-lighting --remove-autostart
+
+Animations are computed by the computer and sent continuously to the mouse, so
+the program must keep running. It also restores the colors when the mouse is
+turned off and on. The editor is only reachable from your computer.
+
+.. NOTE::
+
+   Animations probably reduce the battery life in 2.4 GHz mode. Use the static
+   effect to save power: colors are then only sent when needed.
+
+.. NOTE::
+
+   While it is running, ``rivalcfg-lighting`` replaces the colors set with the
+   ``rivalcfg`` command.
+
+
 Buttons
 -------
 

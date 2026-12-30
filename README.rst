@@ -55,6 +55,7 @@ Changelog
 * **[NEXT]** (changes on ``master`` that have not been released yet):
 
   * feat(device): Added initial support for the Aerox 3 Wireless Gen 2 (1038:1892, 1038:1890)
+  * feat: Added ``rivalcfg-lighting``, a lighting editor with animated effects (Aerox 3 Wireless Gen 2 only)
   * feat(device): Added support for lift-off distance setting on the Rival 650 (1038:172b) (@MAbbara, #288)
   * feat(device): Added support for querying the firmware version on Rival 3 Wireless (1038:1830) (@flozz)
   * fix(rival3_gen2): Fixed first DPI preset ignored on Rival 3 gen 2 (1038:1870) (@hamdielzard, #292)

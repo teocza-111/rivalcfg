@@ -140,6 +140,10 @@ profile = {
             "default": "buttons(button1=button1; button2=button2; button3=button3; button4=button4; button5=button5; button6=dpi; scrollup=scrollup; scrolldown=scrolldown; layout=qwerty)",
         },
     },
+    # See rivalcfg/lighting.py
+    "live_lighting": {
+        "zones": ["z1_color", "z2_color", "z3_color"],
+    },
     # Response: <command> <is_charging> <level>, level is 0xFF when unavailable
     "battery_level": {
         "report_type": usbhid.HID_REPORT_TYPE_OUTPUT,

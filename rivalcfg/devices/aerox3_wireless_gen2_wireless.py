@@ -20,6 +20,11 @@ profile = {
             "command": [0x6A],
         },
     },
+    # See rivalcfg/lighting.py
+    "live_lighting": {
+        "zones": ["z1_color", "z2_color", "z3_color"],
+        "link_command": [0xBC],
+    },
     "battery_level": aerox3_wireless_gen2_wired.profile["battery_level"],
     "save_command": aerox3_wireless_gen2_wired.profile["save_command"],
 }
