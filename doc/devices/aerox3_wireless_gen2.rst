@@ -88,8 +88,8 @@ This mouse supports colors. Various formats are supported.
 
 .. NOTE::
 
-   Setting a color replaces the rainbow effect of the mouse. Rivalcfg is not able
-   to enable this effect again on this mouse.
+   The colors are not saved in the onboard memory: the mouse goes back to its
+   rainbow effect when it is turned off and on again.
 
 
 Buttons
