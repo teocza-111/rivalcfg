@@ -9,6 +9,7 @@ Supported Devices
 
    ./aerox3.rst
    ./aerox3_wireless.rst
+   ./aerox3_wireless_gen2.rst
    ./aerox5.rst
    ./aerox5_wireless.rst
    ./aerox9_wireless.rst

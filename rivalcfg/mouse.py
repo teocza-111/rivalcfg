@@ -267,6 +267,7 @@ class Mouse:
         report_id=0x00,
         data=[],
         packet_length=0,
+        delay=0,
     ):
         """
         Write data to the device.
@@ -280,6 +281,9 @@ class Mouse:
         :param int packet_length: The fixed length of the packet that will be
                                   sent to the device (default: ``0`` (no fixed
                                   length)).
+        :param float delay: Minimum time to wait after the write, for commands
+                            that need more than the default command delay
+                            (seconds, default: ``0``).
 
         :raises ValueError: Invalid report type, or HID device not openned.
         """
@@ -311,7 +315,7 @@ class Mouse:
 
         # Avoids sending multiple commands to quickly
         if "RIVALCFG_DEBUG_NO_COMMAND_DELAY" not in os.environ:
-            time.sleep(self._command_approve_delay)
+            time.sleep(max(self._command_approve_delay, delay))
 
     def __getattr__(self, name):
         # Handle every set_xxx methods generated from device's profiles
@@ -359,6 +363,7 @@ class Mouse:
                 report_type=setting_info["report_type"],
                 data=helpers.merge_bytes(setting_info["command"], data, suffix),
                 packet_length=packet_length,
+                delay=setting_info.get("command_delay", 0),
             )
             # Readback when required
             response = None

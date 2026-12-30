@@ -157,6 +157,29 @@ class TestProcessValue(object):
         )
         # fmt: on
 
+    def test_preset_suffix(self, setting_info):
+        setting_info["preset_suffix"] = [0xAA]
+        assert multidpi_range_choice_xy.process_value(setting_info, "100,200:300") == [
+            # fmt: off
+            0x02, 0x01,
+            0x00, 0x00, 0xAA,
+            0x02, 0x03, 0xAA,
+            # fmt: on
+        ]
+
+    def test_pad_presets(self, setting_info):
+        setting_info["pad_presets"] = True
+        assert multidpi_range_choice_xy.process_value(setting_info, "100,200:300") == [
+            # fmt: off
+            0x02, 0x01,
+            0x00, 0x00,
+            0x02, 0x03,
+            0x02, 0x03,
+            0x02, 0x03,
+            0x02, 0x03,
+            # fmt: on
+        ]
+
     def test_mismatch_input_range_and_output_choices_len(self):
         setting_info = {
             "value_type": "multidpi_range_choice",

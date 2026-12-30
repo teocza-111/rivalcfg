@@ -59,6 +59,10 @@ Here is what a profile file looks like::
                 # device after the command. This is required by some wireless
                 # mice like the Aerox 3 Wireless in wireless mode.
                 "readback_length": 0,
+                # Minimum time to wait after sending the command, in seconds
+                # (optional). Only useful if the device needs more time than
+                # the default delay to apply this setting.
+                "command_delay": 0.3,
                 # The type of value supported by this setting.
                 # See the `rivalcfg.handlers` documentation for more
                 # information.
@@ -218,6 +222,8 @@ def _generate_profiles():
     """
     from . import (  # noqa: F401
         aerox3,
+        aerox3_wireless_gen2_wired,
+        aerox3_wireless_gen2_wireless,
         aerox3_wireless_wired,
         aerox3_wireless_wireless,
         aerox5,
