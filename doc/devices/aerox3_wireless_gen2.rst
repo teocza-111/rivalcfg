@@ -9,10 +9,12 @@ Supported Models
 .. rivalcfg_device_family:: aerox3_wireless_gen2_wireless
 
 
-.. WARNING::
+.. NOTE::
 
-   The support of this mouse is based on third-party protocol documentation and
-   has not been tested on a real device yet.
+   The support of this mouse is based on third-party protocol documentation.
+   The sensitivity has been tested on a real device in both wired and 2.4 GHz
+   modes, and the battery level in 2.4 GHz mode. The polling rate and the buttons
+   mapping have not been confirmed on a real device yet.
 
 
 Missing Features
