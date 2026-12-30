@@ -176,6 +176,7 @@ class Mouse:
         self._hid_write(
             self.mouse_profile["battery_level"]["report_type"],
             data=self.mouse_profile["battery_level"]["command"],
+            packet_length=self.mouse_profile["battery_level"].get("packet_length", 0),
         )
         data = self._hid_device.read(
             self.mouse_profile["battery_level"]["response_length"],

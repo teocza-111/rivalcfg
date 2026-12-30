@@ -56,7 +56,6 @@ Example of a multidpi_range_choice value type in a device profile:
                 "first_preset": 1,
                 "max_preset_count": 5,
                 "preset_suffix": [0x00],  # Optional, bytes added after each preset ("xyxy" only)
-                "pad_presets": True,      # Optional, always send max_preset_count presets ("xyxy" only)
                 "default": "800:800, 1600:1600",
             },
 
@@ -65,11 +64,6 @@ Example of a multidpi_range_choice value type in a device profile:
         # ...
 
     }
-
-
-When ``pad_presets`` is enabled, missing presets are filled by repeating the last
-one. The preset count sent to the device remains the number of presets provided by
-the user.
 
 
 CLI
@@ -241,10 +235,6 @@ def process_value(setting_info, value, selected_preset=None):
         )
 
     if xy_mapping == "xyxy":
-        if setting_info.get("pad_presets"):
-            output_values += [output_values[-1]] * (
-                max_preset_count - len(output_values)
-            )
         if "preset_suffix" in setting_info:
             output_values = [
                 [*preset, setting_info["preset_suffix"]] for preset in output_values

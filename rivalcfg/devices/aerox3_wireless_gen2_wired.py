@@ -7,14 +7,19 @@ from .. import usbhid
 #   lift-off distance for each preset,
 # * the polling rate command takes two values: 2.4 GHz mode and wired mode.
 #
-# Protocol information comes from the documentation of the OpenMouse project,
-# based on the SteelSeries GG device specifications:
-# https://github.com/OpenMouse-Project/mouse-protocol
+# Protocol information comes from two projects:
+#
+# * https://github.com/3efeoyunda1/steelseries-linux (DPI, polling rate, battery
+#   and save commands; it uses the same command bytes in wired and 2.4 GHz modes),
+# * https://github.com/OpenMouse-Project/mouse-protocol (buttons mapping and
+#   polling rate delay, from the SteelSeries GG device specifications).
 #
 # The illumination commands are known to exist but the format of their payload is
 # not documented, so they are intentionally not implemented.
 
-_DPI_RANGE = [100, 26000, 100]
+_PACKET_LENGTH = 64
+_READBACK_LENGTH = 64  # The mouse acknowledges each command
+_DPI_RANGE = [50, 26000, 50]
 
 
 profile = {
@@ -33,7 +38,9 @@ profile = {
             "description": "Set sensitivity presets (DPI)",
             "cli": ["-s", "--sensitivity"],
             "report_type": usbhid.HID_REPORT_TYPE_OUTPUT,
-            "command": [0x2D],
+            "command": [0x6D],
+            "packet_length": _PACKET_LENGTH,
+            "readback_length": _READBACK_LENGTH,
             "value_type": "multidpi_range_choice_xy",
             "input_range": _DPI_RANGE,
             "output_choices": {
@@ -44,8 +51,7 @@ profile = {
             "dpi_length_byte": 2,
             "first_preset": 0,
             "max_preset_count": 5,
-            "preset_suffix": [0x00],  # Lift-off distance (0 = factory default)
-            "pad_presets": True,
+            "preset_suffix": [0x00],  # Lift-off distance (0 = low, 1 = high)
             "default": "400, 800, 1600, 2400, 3200",
         },
         "polling_rate": {
@@ -53,7 +59,9 @@ profile = {
             "description": "Set polling rate (Hz, limited to 1000 Hz in wired mode)",
             "cli": ["-p", "--polling-rate"],
             "report_type": usbhid.HID_REPORT_TYPE_OUTPUT,
-            "command": [0x2B],
+            "command": [0x6B],
+            "packet_length": _PACKET_LENGTH,
+            "readback_length": _READBACK_LENGTH,
             "command_delay": 0.3,
             "value_type": "choice",
             # [2.4 GHz mode, wired mode]
@@ -73,6 +81,8 @@ profile = {
             "cli": ["-b", "--buttons"],
             "report_type": usbhid.HID_REPORT_TYPE_OUTPUT,
             "command": [0x2A],
+            "packet_length": _PACKET_LENGTH,
+            "readback_length": _READBACK_LENGTH,
             "value_type": "buttons",
             # fmt: off
             "buttons": {
@@ -96,16 +106,19 @@ profile = {
             "default": "buttons(button1=button1; button2=button2; button3=button3; button4=button4; button5=button5; button6=dpi; scrollup=scrollup; scrolldown=scrolldown; layout=qwerty)",
         },
     },
-    # The first byte is a status with an unknown format, so the charging state is
-    # not reported.
+    # Response: <command> <is_charging> <level>, level is 0xFF when unavailable
     "battery_level": {
         "report_type": usbhid.HID_REPORT_TYPE_OUTPUT,
         "command": [0x92],
-        "response_length": 2,
-        "level": lambda data: int(data[1]),
+        "packet_length": _PACKET_LENGTH,
+        "response_length": 3,
+        "is_charging": lambda data: bool(data[1]),
+        "level": lambda data: int(data[2]),
     },
     "save_command": {
         "report_type": usbhid.HID_REPORT_TYPE_OUTPUT,
         "command": [0x11, 0x00],
+        "packet_length": _PACKET_LENGTH,
+        "readback_length": _READBACK_LENGTH,
     },
 }

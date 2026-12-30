@@ -1,20 +1,7 @@
 from . import aerox3_wireless_gen2_wired
 
-_WIRELESS_FLAG = 0b01000000
-_READBACK_LENGTH = 64
-
-
-def _patch_command(info):
-    # Copy the info dict
-    result = dict(info)
-    # Copy the command list
-    result["command"] = list(result["command"])
-    # Patch the command
-    result["command"][0] = result["command"][0] | _WIRELESS_FLAG
-    # Add readback
-    result["readback_length"] = _READBACK_LENGTH
-    return result
-
+# Unlike other wireless mice, only the buttons mapping command differs between
+# wired and 2.4 GHz modes.
 
 profile = {
     "name": "SteelSeries Aerox 3 Wireless Gen 2",
@@ -27,11 +14,12 @@ profile = {
         },
     ],
     "settings": {
-        name: _patch_command(info)
-        for name, info in aerox3_wireless_gen2_wired.profile["settings"].items()
+        **aerox3_wireless_gen2_wired.profile["settings"],
+        "buttons_mapping": {
+            **aerox3_wireless_gen2_wired.profile["settings"]["buttons_mapping"],
+            "command": [0x6A],
+        },
     },
-    "battery_level": _patch_command(
-        aerox3_wireless_gen2_wired.profile["battery_level"]
-    ),
-    "save_command": _patch_command(aerox3_wireless_gen2_wired.profile["save_command"]),
+    "battery_level": aerox3_wireless_gen2_wired.profile["battery_level"],
+    "save_command": aerox3_wireless_gen2_wired.profile["save_command"],
 }

@@ -21,11 +21,11 @@ Missing Features
 The following feature are currently not supported by Rivalcfg:
 
 * Color / illumination
-* Lift-off distance (reset to its default value when setting the sensitivity)
+* Lift-off distance (reset to low when setting the sensitivity)
 * Powering settings (high efficiency mode, sleep timer)
 * Angle snapping, mouse rotation, acceleration and scroll jump
 * Bluetooth mode
-* Firmware version and battery charging state
+* Firmware version
 
 
 Command-Line Usage
