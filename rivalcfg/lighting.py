@@ -43,7 +43,8 @@ EFFECTS = {
 
 #: What to do in wireless mode, as sending frames continuously and keeping the
 #: LEDs on drain the battery
-WIRELESS_MODES = ("off", "static", "animate")
+#: ("built-in" lets the mouse play its own effect)
+WIRELESS_MODES = ("off", "built-in", "static", "animate")
 
 DEFAULT_CONFIG = {
     "effect": "rainbow-wave",
@@ -304,6 +305,9 @@ class LightingEngine:
                 if now >= self._next_link_check:
                     self._next_link_check = now + _LINK_CHECK_INTERVAL
                     self._check_link(now)
+                if self.wireless and config["wireless"] == "built-in":
+                    self._sent = {}
+                    return 0.25
                 if self.wireless:
                     config = apply_wireless_mode(config)
                 if self._linked:

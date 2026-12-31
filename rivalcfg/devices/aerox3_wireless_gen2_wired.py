@@ -14,12 +14,18 @@ from .. import usbhid
 # * https://github.com/OpenMouse-Project/mouse-protocol (buttons mapping and
 #   polling rate delay, from the SteelSeries GG device specifications).
 #
-# The format of the color command was found by testing it on a real device (2.4 GHz
-# mode). The other illumination commands (brightness, effects...) are known to
-# exist but their format is not documented, so they are not implemented.
+# The format of the illumination commands was found by testing them on a real
+# device (2.4 GHz mode). The effects stored in the mouse are not implemented, as
+# the format of their command is unknown.
 
 _PACKET_LENGTH = 64
 _READBACK_LENGTH = 64  # The mouse acknowledges each command
+# <brightness> <idle brightness> <smart lighting> <unknown> <dim timer (ms, LE32)>
+_LIGHTING_SETTINGS = {
+    "read_command": [0xA3],
+    "packet_length": _PACKET_LENGTH,
+    "default": [0x0F, 0x08, 0x01, 0x00, 0x30, 0x75, 0x00, 0x00],
+}
 _DPI_RANGE = [50, 26000, 50]
 
 
@@ -108,6 +114,65 @@ profile = {
             "readback_length": _READBACK_LENGTH,
             "value_type": "rgbcolor",
             "default": "blue",
+        },
+        "led_brightness": {
+            "label": "LED brightness",
+            "description": "Set the brightness of the LEDs",
+            "cli": ["-l", "--led-brightness"],
+            "report_type": usbhid.HID_REPORT_TYPE_OUTPUT,
+            "command": [0x63],
+            "shared_command": {**_LIGHTING_SETTINGS, "offset": 0},
+            "packet_length": _PACKET_LENGTH,
+            "readback_length": _READBACK_LENGTH,
+            "value_type": "range",
+            "input_range": [0, 15, 1],
+            "output_range": [0x00, 0x0F, 1],
+            "default": 15,
+        },
+        "idle_brightness": {
+            "label": "LED idle brightness",
+            "description": "Set the brightness of the LEDs when the mouse is not used (0 = off)",
+            "cli": ["--idle-brightness"],
+            "report_type": usbhid.HID_REPORT_TYPE_OUTPUT,
+            "command": [0x63],
+            "shared_command": {**_LIGHTING_SETTINGS, "offset": 1},
+            "packet_length": _PACKET_LENGTH,
+            "readback_length": _READBACK_LENGTH,
+            "value_type": "range",
+            "input_range": [0, 15, 1],
+            "output_range": [0x00, 0x0F, 1],
+            "default": 8,
+        },
+        "smart_lighting": {
+            "label": "Smart lighting",
+            "description": "Turn the LEDs off while the mouse is moving",
+            "cli": ["--smart-lighting"],
+            "report_type": usbhid.HID_REPORT_TYPE_OUTPUT,
+            "command": [0x63],
+            "shared_command": {**_LIGHTING_SETTINGS, "offset": 2},
+            "packet_length": _PACKET_LENGTH,
+            "readback_length": _READBACK_LENGTH,
+            "value_type": "choice",
+            "choices": {
+                "off": 0x00,
+                "on": 0x01,
+            },
+            "default": "on",
+        },
+        "dim_timer": {
+            "label": "Dim timer",
+            "description": "Set the IDLE time before using the idle brightness (seconds)",
+            "cli": ["-T", "--dim-timer"],
+            "report_type": usbhid.HID_REPORT_TYPE_OUTPUT,
+            "command": [0x63],
+            "shared_command": {**_LIGHTING_SETTINGS, "offset": 4},
+            "packet_length": _PACKET_LENGTH,
+            "readback_length": _READBACK_LENGTH,
+            "value_type": "range",
+            "input_range": [1, 1200, 1],
+            "output_range": [1000, 1200000, 1000],
+            "range_length_byte": 4,
+            "default": 30,
         },
         "buttons_mapping": {
             "label": "Buttons mapping",

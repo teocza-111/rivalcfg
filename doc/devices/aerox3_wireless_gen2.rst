@@ -22,7 +22,7 @@ Missing Features
 
 The following feature are currently not supported by Rivalcfg:
 
-* Rainbow effect, brightness, dim timer and smart illumination
+* Choice of the effect played by the mouse itself
 * Lift-off distance (reset to low when setting the sensitivity)
 * Powering settings (high efficiency mode, sleep timer)
 * Angle snapping, mouse rotation, acceleration and scroll jump
@@ -90,6 +90,18 @@ This mouse supports colors. Various formats are supported.
 
    The colors are not saved in the onboard memory: the mouse goes back to its
    rainbow effect when it is turned off and on again.
+
+
+Saving the Battery
+------------------
+
+The mouse can dim its LEDs or turn them off by itself. These settings apply to
+its built-in rainbow effect::
+
+    rivalcfg --led-brightness 5       # From 0 to 15
+    rivalcfg --smart-lighting on      # LEDs are off while the mouse is moving
+    rivalcfg --idle-brightness 0      # LEDs are off when the mouse is not used...
+    rivalcfg --dim-timer 10           # ...for 10 seconds
 
 
 Lighting Editor and Animations

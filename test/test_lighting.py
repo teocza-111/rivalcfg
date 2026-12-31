@@ -173,6 +173,19 @@ def test_battery_saving(wireless, effect, expected):
     assert hid.pop_colors() == []
 
 
+def test_built_in_effect_is_not_replaced():
+    hid = FakeHid(RECEIVER)
+    engine = make_engine(hid, wireless="built-in")
+    now = 100
+    for _ in range(100):
+        now += engine.step(now)
+    assert engine.status == "connected"
+    assert hid.pop_colors() == []
+    engine.config = {**engine.config, "wireless": "static", "effect": "static"}
+    engine.step(now)
+    assert hid.pop_colors() == RGB
+
+
 def test_battery_saving_does_not_apply_to_wired_mode():
     hid = FakeHid(WIRED)
     engine = make_engine(hid, wireless="off")

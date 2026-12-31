@@ -318,6 +318,28 @@ class Mouse:
         if "RIVALCFG_DEBUG_NO_COMMAND_DELAY" not in os.environ:
             time.sleep(max(self._command_approve_delay, delay))
 
+    def _merge_shared_command(self, info, data):
+        """Reads the current values of a command that contains several settings,
+        and replaces the ones of a single setting.
+
+        :param dict info: The ``shared_command`` section of the setting.
+        :param list(int) data: The new value of the setting.
+        :raises IOError: The mouse did not give its current values.
+        :rtype: list[int]
+        """
+        values = list(info["default"])
+        self._hid_write(data=info["read_command"], packet_length=info["packet_length"])
+        for _ in range(5):  # Skip unrelated reports
+            response = self._hid_device.read(info["packet_length"], timeout_ms=200)
+            if not response or response[0] == info["read_command"][0]:
+                break
+        if response and response[0] == info["read_command"][0]:
+            values = list(response[1 : 1 + len(values)])
+        elif "RIVALCFG_DRY" not in os.environ:
+            raise IOError("Unable to read the current settings of the mouse")
+        values[info["offset"] : info["offset"] + len(data)] = data
+        return values
+
     def __getattr__(self, name):
         # Handle every set_xxx methods generated from device's profiles
 
@@ -359,6 +381,9 @@ class Mouse:
                 data = getattr(handlers, handler_name).process_value(
                     setting_info, *args
                 )
+            # Some commands contain several settings: keep the other ones
+            if "shared_command" in setting_info:
+                data = self._merge_shared_command(setting_info["shared_command"], data)
             # Write data to the device
             self._hid_write(
                 report_type=setting_info["report_type"],

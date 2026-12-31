@@ -63,6 +63,17 @@ Here is what a profile file looks like::
                 # (optional). Only useful if the device needs more time than
                 # the default delay to apply this setting.
                 "command_delay": 0.3,
+                # For commands that contain several settings (optional): the
+                # current values are read first to only change this setting.
+                "shared_command": {
+                    # Expected response: <read_command> <values...>
+                    "read_command": [0xA3],
+                    "packet_length": 64,
+                    # Position of this setting in the values
+                    "offset": 0,
+                    # Factory default values
+                    "default": [0x0F, 0x08],
+                },
                 # The type of value supported by this setting.
                 # See the `rivalcfg.handlers` documentation for more
                 # information.

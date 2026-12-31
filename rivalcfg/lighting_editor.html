@@ -60,6 +60,7 @@
       <section><h2>On battery (2.4 GHz)</h2>
         <div class="effects">
           <label><input type="radio" name="wireless" value="off"><span>Lights off</span></label>
+          <label><input type="radio" name="wireless" value="built-in"><span>Built-in rainbow</span></label>
           <label><input type="radio" name="wireless" value="static"><span>Static colors</span></label>
           <label><input type="radio" name="wireless" value="animate"><span>Full effect</span></label>
         </div>
@@ -86,6 +87,7 @@ const STATUS = {
 };
 const HINTS = {
   off: "Longest battery life. Your effect plays when the cable is plugged in.",
+  "built-in": "The mouse plays its own effect, nothing is streamed. Turn the mouse off and on if it doesn’t start.",
   static: "Nothing is animated, but lit LEDs still use the battery.",
   animate: "Can drain the battery within hours.",
 };
