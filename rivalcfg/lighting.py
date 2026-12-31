@@ -11,7 +11,8 @@ Mice that support this have a ``live_lighting`` section in their profile::
         # The color settings of each zone, from the first one to the last one
         "zones": ["z1_color", "z2_color", "z3_color"],
         # Command that tells whether the mouse is reachable (optional). Expected
-        # response: <command> <0|1>
+        # response: <command> <0|1>. Only for wireless modes: profiles with this
+        # command follow the "wireless" option of the lighting config.
         "link_command": [0xBC],
     },
 """
@@ -40,17 +41,22 @@ EFFECTS = {
     "off": 0,
 }
 
+#: What to do in wireless mode, as sending frames continuously and keeping the
+#: LEDs on drain the battery
+WIRELESS_MODES = ("off", "static", "animate")
+
 DEFAULT_CONFIG = {
     "effect": "rainbow-wave",
     "colors": ["#ff0000", "#00ff00", "#0000ff"],
     "speed": 40,
     "brightness": 100,
     "reverse": False,
+    "wireless": "off",
 }
 
 FRAME_DURATION = 1 / 15
 _ACK_TIMEOUT_MS = 50
-_LINK_CHECK_INTERVAL = 1
+_LINK_CHECK_INTERVAL = 5
 _DEVICE_CHECK_INTERVAL = 2
 
 
@@ -99,12 +105,16 @@ def normalize_config(config):
     if type(config["reverse"]) is not bool:
         raise ValueError("reverse must be a boolean")
 
+    if config["wireless"] not in WIRELESS_MODES:
+        raise ValueError("unknown wireless mode")
+
     return {
         "effect": config["effect"],
         "colors": ["#%02x%02x%02x" % parse_color_string(color) for color in colors],
         "speed": config["speed"],
         "brightness": config["brightness"],
         "reverse": config["reverse"],
+        "wireless": config["wireless"],
     }
 
 
@@ -178,6 +188,22 @@ def compute_frame(config, elapsed, zone_count=3):
     return frame
 
 
+def apply_wireless_mode(config):
+    """Returns the config to use in wireless mode.
+
+    :param dict config: The (normalized) lighting config.
+    :rtype: dict
+    """
+    if config["wireless"] == "animate":
+        return config
+    if config["wireless"] == "off" or config["effect"] == "off":
+        return {**config, "effect": "off"}
+    colors = config["colors"]
+    if EFFECTS[config["effect"]] == 0:  # The effect does not use these colors
+        colors = DEFAULT_CONFIG["colors"]
+    return {**config, "effect": "static", "colors": colors}
+
+
 def _get_hid_module():
     # The default backend of hidapi on Linux (libusb) takes the exclusive control
     # of the device, and the system sees it as unplugged and plugged again each
@@ -228,9 +254,11 @@ class LightingEngine:
         self._linked = False
         self._sent = {}
         self._resend_times = []
+        #: Whether the mouse is used in wireless mode
+        self.wireless = False
         #: Status that can be displayed to the user
         self.status = "disconnected"
-        #: The last computed frame
+        #: The last frame of the chosen effect (for preview)
         self.frame = []
 
     @property
@@ -265,7 +293,8 @@ class LightingEngine:
         config = self._config
         if self._start_time is None:
             self._start_time = now
-        self.frame = compute_frame(config, now - self._start_time)
+        elapsed = now - self._start_time
+        self.frame = compute_frame(config, elapsed)
 
         try:
             if now >= self._next_device_check:
@@ -275,8 +304,10 @@ class LightingEngine:
                 if now >= self._next_link_check:
                     self._next_link_check = now + _LINK_CHECK_INTERVAL
                     self._check_link(now)
+                if self.wireless:
+                    config = apply_wireless_mode(config)
                 if self._linked:
-                    self._send_frame(now)
+                    self._send_frame(now, compute_frame(config, elapsed))
         except (OSError, ValueError):
             self._close()
             self.status = "error"
@@ -300,6 +331,7 @@ class LightingEngine:
         self._path = path
         self._device = device
         self._next_link_check = 0
+        self.wireless = "link_command" in profile["live_lighting"]
 
     def _check_link(self, now):
         command = self._profile["live_lighting"].get("link_command")
@@ -315,12 +347,12 @@ class LightingEngine:
         self._linked = linked
         self.status = "connected" if linked else "asleep"
 
-    def _send_frame(self, now):
+    def _send_frame(self, now, frame):
         if self._resend_times and now >= self._resend_times[0]:
             self._resend_times.pop(0)
             self._sent = {}
         zones = self._profile["live_lighting"]["zones"]
-        for zone, color in zip(zones, self.frame):
+        for zone, color in zip(zones, frame):
             if self._sent.get(zone) != color:
                 command = self._profile["settings"][zone]["command"]
                 self._request(helpers.merge_bytes(command, list(color)))
@@ -346,4 +378,5 @@ class LightingEngine:
         self._device = None
         self._path = None
         self._linked = False
+        self.wireless = False
         self.status = "disconnected"

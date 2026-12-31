@@ -54,6 +54,7 @@ class _RequestHandler(BaseHTTPRequestHandler):
                 {
                     "app": _APP_ID,
                     "status": engine.status,
+                    "wireless": engine.wireless,
                     "config": engine.config,
                     "frame": engine.frame,
                 }

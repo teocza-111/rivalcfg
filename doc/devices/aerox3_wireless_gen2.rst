@@ -111,8 +111,9 @@ turned off and on. The editor is only reachable from your computer.
 
 .. NOTE::
 
-   Animations probably reduce the battery life in 2.4 GHz mode. Use the static
-   effect to save power: colors are then only sent when needed.
+   Playing animations in 2.4 GHz mode can drain the battery within hours. By
+   default the lights are turned off in this mode and the effect is only played
+   when the mouse is wired. This can be changed in the editor.
 
 .. NOTE::
 

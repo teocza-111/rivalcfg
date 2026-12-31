@@ -63,6 +63,7 @@ class FakeHidDevice:
 
 
 def make_engine(hid, **config):
+    config = {"wireless": "animate", **config}
     return lighting.LightingEngine(lighting.normalize_config(config), hid=hid)
 
 
@@ -83,6 +84,7 @@ RGB = [(0, 255, 0, 0), (1, 0, 255, 0), (2, 0, 0, 255)]
         {"speed": True},
         {"brightness": 1.5},
         {"reverse": 1},
+        {"wireless": "nope"},
     ],
 )
 def test_invalid_config(config):
@@ -135,7 +137,7 @@ def test_colors_are_restored_when_the_mouse_is_turned_on_again():
     assert engine.status == "asleep"
     assert hid.pop_colors() == []
     hid.linked = True
-    engine.step(122)
+    engine.step(126)
     assert hid.pop_colors() == RGB
 
 
@@ -146,6 +148,49 @@ def test_nothing_is_sent_to_animate_an_unreachable_mouse():
     for i in range(30):
         engine.step(100 + i / 15)
     assert hid.pop_colors() == []
+
+
+@pytest.mark.parametrize(
+    "wireless,effect,expected",
+    [
+        ("off", "rainbow-wave", [(0, 0, 0, 0), (1, 0, 0, 0), (2, 0, 0, 0)]),
+        ("off", "static", [(0, 0, 0, 0), (1, 0, 0, 0), (2, 0, 0, 0)]),
+        ("static", "breathing", RGB),
+        ("static", "rainbow-cycle", RGB),
+        ("static", "off", [(0, 0, 0, 0), (1, 0, 0, 0), (2, 0, 0, 0)]),
+    ],
+)
+def test_battery_saving(wireless, effect, expected):
+    hid = FakeHid(RECEIVER)
+    engine = make_engine(hid, effect=effect, wireless=wireless)
+    now = 100
+    while now < 103:
+        now += engine.step(now)
+    assert hid.pop_colors()[:3] == expected
+    # Only a few link checks once the colors are set
+    for _ in range(60 * 15):
+        now += engine.step(now)
+    assert hid.pop_colors() == []
+
+
+def test_battery_saving_does_not_apply_to_wired_mode():
+    hid = FakeHid(WIRED)
+    engine = make_engine(hid, wireless="off")
+    for i in range(30):
+        engine.step(100 + i / 15)
+    assert len(hid.pop_colors()) > 60
+
+
+def test_battery_saving_is_enabled_by_default():
+    assert lighting.normalize_config({"effect": "static"})["wireless"] == "off"
+
+
+def test_save_command_is_never_sent():
+    hid = FakeHid(RECEIVER)
+    engine = make_engine(hid)
+    for i in range(200):
+        engine.step(100 + i / 15)
+    assert {packet[1] for packet in hid.packets} == {0x61, 0xBC}
 
 
 def test_wired_mode_is_preferred():

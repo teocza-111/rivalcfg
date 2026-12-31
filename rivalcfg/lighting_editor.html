@@ -32,6 +32,7 @@
   .slider { display: grid; grid-template-columns: 90px 1fr 48px; align-items: center; gap: 12px; margin-bottom: 8px; }
   input[type=range], input[type=checkbox] { accent-color: var(--accent); }
   output { text-align: right; font-variant-numeric: tabular-nums; }
+  #hint { color: var(--muted); margin: 8px 0 0; }
   [hidden] { display: none !important; }
   @media (max-width: 680px) { .layout { grid-template-columns: 1fr; } .mouse { height: 260px; width: 200px; margin: 0 auto; padding: 48px 40px 36px; } }
 </style>
@@ -56,6 +57,14 @@
         <label class="slider" id="speed-row">Speed<input type="range" name="speed" min="1" max="100"><output></output></label>
         <label id="reverse-row"><input type="checkbox" name="reverse"> Reverse direction</label>
       </section>
+      <section><h2>On battery (2.4 GHz)</h2>
+        <div class="effects">
+          <label><input type="radio" name="wireless" value="off"><span>Lights off</span></label>
+          <label><input type="radio" name="wireless" value="static"><span>Static colors</span></label>
+          <label><input type="radio" name="wireless" value="animate"><span>Full effect</span></label>
+        </div>
+        <p id="hint"></p>
+      </section>
     </form>
   </div>
 </main>
@@ -74,6 +83,11 @@ const STATUS = {
   asleep: "Mouse is off or asleep",
   disconnected: "No supported mouse found",
   error: "Can’t access the mouse, retrying",
+};
+const HINTS = {
+  off: "Longest battery life. Your effect plays when the cable is plugged in.",
+  static: "Nothing is animated, but lit LEDs still use the battery.",
+  animate: "Can drain the battery within hours.",
 };
 const $ = (id) => document.getElementById(id);
 const form = document.querySelector("form");
@@ -98,6 +112,7 @@ function refresh() {
   $("speed-row").hidden = !effect.speed;
   $("reverse-row").hidden = !effect.reverse;
   $("brightness-row").hidden = !!effect.noBrightness;
+  $("hint").textContent = HINTS[form.wireless.value] || "";
   for (const input of [form.brightness, form.speed]) input.nextElementSibling.textContent = input.value;
 }
 
@@ -107,6 +122,7 @@ function show(config) {
   form.speed.value = config.speed;
   form.brightness.value = config.brightness;
   form.reverse.checked = config.reverse;
+  form.wireless.value = config.wireless;
   refresh();
 }
 
@@ -126,6 +142,7 @@ async function send() {
           speed: Number(form.speed.value),
           brightness: Number(form.brightness.value),
           reverse: form.reverse.checked,
+          wireless: form.wireless.value,
         }),
       });
       saveError = response.ok ? "" : "Change failed: " + (await response.json()).error;
@@ -146,7 +163,8 @@ async function poll() {
   try {
     const state = await (await fetch("/api/state")).json();
     if (!loaded) { show(state.config); loaded = true; }
-    const text = saveError || STATUS[state.status] || state.status;
+    const saving = state.status === "connected" && state.wireless && state.config.wireless !== "animate";
+    const text = saveError || (saving ? "Mouse connected, saving battery" : STATUS[state.status] || state.status);
     if (status.textContent !== text) status.textContent = text;
     state.frame.forEach((color, i) => {
       const css = `rgb(${color.join(",")})`;
